@@ -821,3 +821,6 @@ figcaption{margin-top:.6rem;font-size:.8rem;color:var(--muted)}
 main{position:relative}
 .thread{position:absolute;left:0;top:0;width:100%;pointer-events:none;z-index:2;overflow:visible}
 .thread path{fill:none;stroke:#b8925c;stroke-width:1.6;stroke-linecap:round;opacity:.7}
+/* The globe */
+.globe{display:block;width:min(100%,34rem);aspect-ratio:1;margin-inline:auto;touch-action:pan-y;cursor:grab}
+.globe:active{cursor:grabbing}

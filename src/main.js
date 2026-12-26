@@ -437,3 +437,65 @@
   addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(draw); } }, { passive: true });
   new ResizeObserver(() => build()).observe(document.body);
 }
+// ---- The globe: the same land dots as the flat map, turned back into a sphere, with a line from Riyadh to each country
+{
+  const map = document.querySelector('[data-map]'), stage = map && map.querySelector('.map__stage');
+  if (stage) {
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, RAD = Math.PI / 180;
+    const vec = (lon, lat) => [Math.cos(lat * RAD) * Math.sin(lon * RAD), Math.sin(lat * RAD), Math.cos(lat * RAD) * Math.cos(lon * RAD)];
+    const R = [[1,0],[.9986,.062],[.9954,.124],[.99,.186],[.9822,.248],[.973,.31],[.96,.372],[.9427,.434],[.9216,.4958],[.8962,.5571],[.8679,.6176],[.835,.6769],[.7986,.7346],[.7597,.7903],[.7186,.8435],[.6732,.8936],[.6213,.9394],[.5722,.9761],[.5322,1]];
+    // flat map pixel -> longitude, latitude (Robinson)
+    const unproject = (x, y) => {
+      const Y = (y - 284.32) / -333.56, a = Math.min(1, Math.abs(Y)); let i = 0; while (i < 17 && R[i + 1][1] < a) i++;
+      const t = (a - R[i][1]) / (R[i + 1][1] - R[i][1]), lat = (i + t) * 5 * Math.sign(Y), X = R[i][0] + (R[i + 1][0] - R[i][0]) * t;
+      return [(x - 502.1) / (3.3732 * X), lat];
+    };
+    const HOME = vec(46.7, 24.7);
+    const PLACES = [['gulf',51.2,25.3],['gulf',50.5,26],['gulf',47.9,29.4],['gulf',54.4,24.4],['us',-95,39],['europe',-1.5,52.5],['europe',2.3,47],['europe',10,51],['europe',5.3,52.2,1],['europe',4.5,50.6,1],['asia',110,33],['asia',102,3.5],['au',147,-32]].map(([region, lon, lat, visit]) => ({ region, visit, v: vec(lon, lat) }));
+    const VIEW = { sa: [46, 22], gulf: [51, 24], europe: [8, 45], us: [-85, 34], asia: [100, 22], au: [128, -20] };
+    const canvas = document.createElement('canvas'); canvas.className = 'globe'; stage.after(canvas); stage.hidden = true;
+    const ctx = canvas.getContext('2d');
+    let land = [], size = 0, lon = 46, lat = 22, aim = null, region = null, drawn = calm ? 1 : 0, seen = false, held = null, last = 0, raf = 0, idleAt = 0;
+    const fit = () => { const w = canvas.clientWidth; if (!w) return; const d = Math.min(2, devicePixelRatio || 1); size = w; canvas.width = canvas.height = w * d; ctx.setTransform(d, 0, 0, d, 0, 0); paint(); };
+    // turn the world so that (lon, lat) faces the reader
+    const turn = ([x, y, z]) => { const a = -lon * RAD, b = lat * RAD, x1 = x * Math.cos(a) + z * Math.sin(a), z1 = z * Math.cos(a) - x * Math.sin(a); return [x1, y * Math.cos(b) - z1 * Math.sin(b), y * Math.sin(b) + z1 * Math.cos(b)]; };
+    const paint = () => {
+      if (!size) return; const r = size * .42, c = size / 2, at = p => [c + p[0] * r, c - p[1] * r];
+      ctx.clearRect(0, 0, size, size);
+      const g = ctx.createRadialGradient(c - r * .4, c - r * .5, r * .1, c, c, r); g.addColorStop(0, '#1f342c'); g.addColorStop(1, '#0b1411');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(c, c, r, 0, 7); ctx.fill();
+      ctx.fillStyle = '#c9c1ae';
+      for (const v of land) { const p = turn(v); if (p[2] <= 0) continue; ctx.globalAlpha = .12 + .6 * p[2]; const [x, y] = at(p); ctx.fillRect(x - 1, y - 1, 2, 2); }
+      ctx.globalAlpha = 1;
+      PLACES.forEach((pl, i) => {
+        const share = Math.max(0, Math.min(1, drawn * (PLACES.length + 3) - i)); if (!share) return;
+        const on = !region || region === pl.region, color = pl.visit ? '#8fb8a8' : '#e0bd85';
+        const dot = Math.max(-1, Math.min(1, HOME[0] * pl.v[0] + HOME[1] * pl.v[1] + HOME[2] * pl.v[2])), angle = Math.acos(dot) || 1e-6;
+        ctx.strokeStyle = color; ctx.lineWidth = on ? 1.8 : 1; ctx.globalAlpha = on ? .95 : .25; ctx.setLineDash(pl.visit ? [3, 4] : []); ctx.beginPath(); let pen = false;
+        for (let k = 0; k <= 40; k++) {
+          const t = k / 40 * share, a = Math.sin((1 - t) * angle) / Math.sin(angle), b = Math.sin(t * angle) / Math.sin(angle), lift = 1 + Math.min(.22, angle * .16) * Math.sin(Math.PI * t);
+          const p = turn([0, 1, 2].map(j => (HOME[j] * a + pl.v[j] * b) * lift)), hidden = p[2] < 0 && Math.hypot(p[0], p[1]) < 1, [x, y] = at(p);
+          if (hidden) { pen = false; continue; } if (pen) ctx.lineTo(x, y); else ctx.moveTo(x, y); pen = true;
+        }
+        ctx.stroke(); ctx.setLineDash([]);
+        const end = turn(pl.v); if (share === 1 && end[2] > 0) { const [x, y] = at(end); ctx.fillStyle = color; ctx.beginPath(); ctx.arc(x, y, on ? 3.5 : 2.5, 0, 7); ctx.fill(); }
+      });
+      const h = turn(HOME); if (h[2] > 0) { const [x, y] = at(h); ctx.globalAlpha = 1; ctx.fillStyle = '#fffdf8'; ctx.beginPath(); ctx.arc(x, y, 5, 0, 7); ctx.fill(); ctx.strokeStyle = '#e0bd85'; ctx.beginPath(); ctx.arc(x, y, 9, 0, 7); ctx.stroke(); }
+      ctx.globalAlpha = 1;
+    };
+    const frame = now => {
+      const dt = Math.min(50, now - last); last = now;
+      if (drawn < 1) drawn = Math.min(1, drawn + dt / 4000);
+      if (aim && !held) { const dx = ((aim[0] - lon + 540) % 360) - 180, dy = aim[1] - lat, e = calm ? 1 : 1 - Math.pow(.995, dt); lon += dx * e; lat += dy * e; if (Math.abs(dx) + Math.abs(dy) < .3) aim = null; }
+      else if (!held && !calm && !region && now > idleAt) lon += dt * .006;
+      paint(); raf = seen ? requestAnimationFrame(frame) : 0;
+    };
+    new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen && !raf) { last = performance.now(); raf = requestAnimationFrame(frame); } }, { threshold: .15 }).observe(canvas);
+    canvas.addEventListener('pointerdown', e => { held = [e.clientX, e.clientY]; aim = null; canvas.setPointerCapture(e.pointerId); });
+    canvas.addEventListener('pointermove', e => { if (!held) return; lon -= (e.clientX - held[0]) * .35; lat = Math.max(-60, Math.min(60, lat + (e.clientY - held[1]) * .35)); held = [e.clientX, e.clientY]; if (!raf) paint(); });
+    const release = () => { held = null; idleAt = performance.now() + 2500; }; canvas.addEventListener('pointerup', release); canvas.addEventListener('pointercancel', release);
+    map.querySelectorAll('.map__tabs [role="tab"]').forEach(tab => tab.addEventListener('click', () => { region = tab.dataset.region; aim = VIEW[region]; if (!raf) { if (calm) [lon, lat] = aim; paint(); } }));
+    new ResizeObserver(fit).observe(canvas);
+    fetch(stage.querySelector('img').src).then(x => x.text()).then(svg => { land = [...svg.matchAll(/M([\d.]+) ([\d.]+)h0/g)].map(m => vec(...unproject(+m[1], +m[2]))); paint(); });
+  }
+}
