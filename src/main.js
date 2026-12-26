@@ -192,56 +192,61 @@
   // ---- Pillars: tap to open a fuller explanation
   $$('.pillar').forEach((b) => b.addEventListener('click', () => b.setAttribute('aria-expanded', b.getAttribute('aria-expanded') !== 'true')));
 
-  // ---- AI section: scattered points that assemble into the logo
+  // ---- AI section: each press scatters the points, then they gather into something new
   const pc = $('[data-particles]');
   if (pc && pc.getContext) {
-    const ctx = pc.getContext('2d'), N = fine ? 300 : 190, NS = 'http://www.w3.org/2000/svg';
-    const shapes = [['M10 43V22a14 14 0 0 1 28 0v21', 0.54, 0], ['M14 34h20', 0.13, 0], ['M18.6 34a5.4 5.4 0 0 1 10.8 0', 0.13, 1], ['M24 23.5v-4', 0.06, 1], ['M18.2 27l-2.6-2.6', 0.07, 1], ['M29.8 27l2.6-2.6', 0.07, 1]];
-    const tmp = document.createElementNS(NS, 'svg'); tmp.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden'; document.body.append(tmp);
-    const dots = [];
-    shapes.forEach(([d, share, gold]) => {
-      const path = document.createElementNS(NS, 'path'); path.setAttribute('d', d); tmp.append(path);
-      const len = path.getTotalLength(), n = Math.max(2, Math.round(N * share));
-      for (let k = 0; k < n; k++) { const pt = path.getPointAtLength(len * k / (n - 1)); dots.push({ tx: (pt.x - 24) / 40, ty: (pt.y - 27) / 40, gold, x: Math.random() - 0.5, y: Math.random() - 0.5, vx: (Math.random() - 0.5) * 0.004, vy: (Math.random() - 0.5) * 0.004 }); }
-    });
-    tmp.remove();
-    let size = 440, formed = reduce, visible = false, raf = 0, mx = 9, my = 9;
-    const fit = () => { const w = pc.clientWidth || 300, dpr = Math.min(2, devicePixelRatio || 1); size = w * dpr; pc.width = pc.height = size; };
-    const paper = () => getComputedStyle(pc).color;
+    const ctx = pc.getContext('2d'), N = fine ? 520 : 300;
+    const arc = (c, x, y, r, a = 0, b = 6.29) => { c.beginPath(); c.arc(x, y, r, a, b); c.stroke(); };
+    const line = (c, ...p) => { c.beginPath(); c.moveTo(p[0], p[1]); for (let i = 2; i < p.length; i += 2) c.lineTo(p[i], p[i + 1]); c.stroke(); };
+    const shapes = [
+      (c) => { c.stroke(new Path2D('M40 172V88a60 60 0 0 1 120 0v84M55 140h90M74 140a26 26 0 0 1 52 0M100 98V80M72 110L60 98M128 110l12-12')); },
+      (c) => { arc(c, 100, 100, 74); [28, 58].forEach((rx) => { c.beginPath(); c.ellipse(100, 100, rx, 74, 0, 0, 6.29); c.stroke(); }); line(c, 26, 100, 174, 100); line(c, 38, 62, 162, 62); line(c, 38, 138, 162, 138); },
+      (c) => { arc(c, 100, 82, 52, 2.3, 7.13); c.stroke(new Path2D('M66 122q14 14 14 30h40q0-16 14-30M82 166h36M88 180h24M86 92l14-14 14 14M100 80v70')); },
+      (c) => { c.font = '700 96px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.strokeText('AI', 100, 104); c.strokeRect(24, 36, 152, 134); [56, 100, 144].forEach((v) => { line(c, v, 36, v, 14); line(c, v, 170, v, 192); line(c, 24, v - 2, 4, v - 2); line(c, 176, v - 2, 196, v - 2); }); },
+      (c) => { c.stroke(new Path2D('M100 18l24 54 58 6-44 39 13 58-51-30-51 30 13-58-44-39 58-6z')); },
+      (c) => { c.stroke(new Path2D('M100 56L20 90l80 34 80-34zM54 106v40q46 30 92 0v-40M180 90v56M172 160l8-14 8 14z')); },
+      (c) => { c.stroke(new Path2D('M100 170C40 128 18 100 24 66c6-36 56-46 76-8 20-38 70-28 76 8 6 34-16 62-76 104z')); },
+      (c) => { c.stroke(new Path2D('M100 16q42 34 36 108H64Q58 50 100 16zM64 100l-30 44 32-6M136 100l30 44-32-6M82 138l-4 22M100 138v44M118 138l4 22')); arc(c, 100, 76, 17); },
+    ];
+    const targets = (draw) => {
+      const o = document.createElement('canvas'); o.width = o.height = 200;
+      const c = o.getContext('2d'); c.lineWidth = 3; c.strokeStyle = '#000'; c.lineCap = c.lineJoin = 'round'; draw(c);
+      const d = c.getImageData(0, 0, 200, 200).data, all = [];
+      for (let y = 0; y < 200; y += 2) for (let x = 0; x < 200; x += 2) if (d[(y * 200 + x) * 4 + 3] > 80) all.push([x / 200 - .5, y / 200 - .5]);
+      for (let i = all.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [all[i], all[j]] = [all[j], all[i]]; }
+      return all;
+    };
+    const dots = Array.from({ length: N }, (_, i) => ({ x: Math.random() - .5, y: Math.random() - .5, vx: 0, vy: 0, tx: 0, ty: 0, gold: i % 3 === 0 }));
+    let shape = 0, formed = reduce, visible = false, raf = 0, mx = 9, my = 9, size = 440, timer = 0;
+    const aim = () => { const t = targets(shapes[shape]); dots.forEach((d, i) => { const p = t[i % t.length]; d.tx = p[0]; d.ty = p[1]; }); };
+    const fit = () => { const w = pc.clientWidth || 300, dpr = Math.min(2, devicePixelRatio || 1); size = pc.width = pc.height = w * dpr; };
     const draw = () => {
-      raf = 0;
-      ctx.clearRect(0, 0, size, size);
-      const S = size * 0.92, c = size / 2, ink = 'rgba(245,241,233,', gold = 'rgba(208,177,130,';
+      raf = 0; ctx.clearRect(0, 0, size, size);
+      const S = size * .94, c = size / 2, rad = Math.max(1.2, size / 300);
       for (const d of dots) {
-        if (formed) { d.vx += (d.tx - d.x) * 0.012; d.vy += (d.ty - d.y) * 0.012; d.vx *= 0.86; d.vy *= 0.86; }
-        else { d.vx += (Math.random() - 0.5) * 0.0006; d.vy += (Math.random() - 0.5) * 0.0006; d.vx *= 0.985; d.vy *= 0.985; if (Math.abs(d.x) > 0.5) d.vx -= Math.sign(d.x) * 0.0015; if (Math.abs(d.y) > 0.5) d.vy -= Math.sign(d.y) * 0.0015; }
+        if (formed) { d.vx += (d.tx - d.x) * .014; d.vy += (d.ty - d.y) * .014; d.vx *= .85; d.vy *= .85; }
+        else { d.vx += (Math.random() - .5) * .0008; d.vy += (Math.random() - .5) * .0008; d.vx *= .97; d.vy *= .97; if (Math.abs(d.x) > .48) d.vx -= Math.sign(d.x) * .003; if (Math.abs(d.y) > .48) d.vy -= Math.sign(d.y) * .003; }
         const dx = d.x - mx, dy = d.y - my, q = dx * dx + dy * dy;
-        if (q < 0.02) { const f = (0.02 - q) * 0.9; d.vx += dx * f; d.vy += dy * f; }
+        if (q < .016) { const f = (.016 - q) * 1.1; d.vx += dx * f; d.vy += dy * f; }
         d.x += d.vx; d.y += d.vy;
+        ctx.fillStyle = d.gold ? '#d0b182' : 'rgba(245,241,233,.85)'; ctx.beginPath(); ctx.arc(c + d.x * S, c + d.y * S, d.gold ? rad * 1.3 : rad, 0, 6.3); ctx.fill();
       }
-      if (!formed) {
-        ctx.lineWidth = Math.max(1, size / 700);
-        for (let i = 0; i < dots.length; i++) for (let j = i + 1; j < dots.length; j++) {
-          const a = dots[i], b = dots[j], q = (a.x - b.x) ** 2 + (a.y - b.y) ** 2;
-          if (q < 0.006) { ctx.strokeStyle = ink + (0.22 * (1 - q / 0.006)).toFixed(3) + ')'; ctx.beginPath(); ctx.moveTo(c + a.x * S, c + a.y * S); ctx.lineTo(c + b.x * S, c + b.y * S); ctx.stroke(); }
-        }
-      }
-      const rad = Math.max(1.3, size / 230);
-      for (const d of dots) { ctx.fillStyle = (d.gold ? gold : ink) + (d.gold ? '1)' : '.9)'); ctx.beginPath(); ctx.arc(c + d.x * S, c + d.y * S, d.gold ? rad * 1.25 : rad, 0, 6.3); ctx.fill(); }
       if (visible && !reduce) raf = requestAnimationFrame(draw);
     };
-    fit(); addEventListener('resize', () => { fit(); if (!raf) draw(); });
+    const form = (ms) => { clearTimeout(timer); timer = setTimeout(() => { aim(); formed = true; if (reduce) { dots.forEach((d) => { d.x = d.tx; d.y = d.ty; }); draw(); } }, ms); };
+    fit(); aim(); addEventListener('resize', () => { fit(); if (!raf) draw(); });
     if (reduce) { dots.forEach((d) => { d.x = d.tx; d.y = d.ty; }); draw(); }
-    const at = (e) => { const r = pc.getBoundingClientRect(); mx = ((e.clientX - r.left) / r.width - 0.5) / 0.92; my = ((e.clientY - r.top) / r.height - 0.5) / 0.92; };
-    pc.addEventListener('pointermove', at);
+    pc.addEventListener('pointermove', (e) => { const r = pc.getBoundingClientRect(); mx = ((e.clientX - r.left) / r.width - .5) / .94; my = ((e.clientY - r.top) / r.height - .5) / .94; });
     pc.addEventListener('pointerleave', () => { mx = my = 9; });
-    pc.addEventListener('click', () => { formed = !formed; if (!formed) dots.forEach((d) => { d.vx += (Math.random() - 0.5) * 0.06; d.vy += (Math.random() - 0.5) * 0.06; }); });
-    let formTimer = 0;
+    pc.addEventListener('click', () => {
+      shape = (shape + 1) % shapes.length; formed = false;
+      dots.forEach((d) => { const a = Math.random() * 6.3, v = .012 + Math.random() * .045; d.vx = Math.cos(a) * v; d.vy = Math.sin(a) * v; });
+      form(reduce ? 0 : 650);
+    });
     new IntersectionObserver(([en]) => {
-      visible = en.isIntersecting; clearTimeout(formTimer);
-      if (visible) { if (!raf) raf = requestAnimationFrame(draw); formTimer = setTimeout(() => { formed = true; }, 1100); }
-      else if (!reduce) formed = false;
-    }, { threshold: 0.3 }).observe(pc);
+      visible = en.isIntersecting;
+      if (visible) { if (!raf) raf = requestAnimationFrame(draw); if (!formed) form(900); }
+    }, { threshold: .25 }).observe(pc);
   }
 
   // ---- Generic tab groups (How I can help)
@@ -417,26 +422,84 @@
   update();
 })();
 
-// ---- The thread: tangled at the start, it smooths out and follows the reader down the page
+// ---- The sky: stars behind everything that drift, make way for the pointer and join into constellations
 {
-  const main = document.querySelector('main'), calm = matchMedia('(prefers-reduced-motion: reduce)').matches, NS = 'http://www.w3.org/2000/svg';
-  const svg = document.createElementNS(NS, 'svg'), path = document.createElementNS(NS, 'path');
-  svg.setAttribute('class', 'thread'); svg.setAttribute('aria-hidden', 'true'); svg.append(path); main.append(svg);
-  let top = 0, height = 0, queued = false;
-  const build = () => {
-    const w = main.clientWidth, h = main.scrollHeight - 1, start = innerHeight * .9;
-    const edge = w < 700 ? 10 : Math.max(22, w * .03), side = document.dir === 'rtl' || document.documentElement.dir === 'rtl' ? w - edge : edge, sign = side > w / 2 ? -1 : 1;
-    svg.setAttribute('viewBox', `0 0 ${w} ${h}`); svg.style.height = `${h}px`;
-    // the knot: loops that shrink until only one straight line is left
-    let d = `M${side} ${start}`, y = start;
-    for (let i = 0; i < 9; i++) { const r = edge * 2.6 * (1 - i / 9), dy = 46; d += ` C${side + sign * r * 2} ${y + dy * 1.6} ${side - sign * r * .9} ${y - dy * .5} ${side} ${y + dy}`; y += dy; }
-    for (let i = 0; y < h - 60; i++) { const step = Math.min(520, h - 60 - y), bend = sign * (i % 2 ? -1 : 1) * edge * .45; d += ` C${side + bend} ${y + step * .33} ${side + bend} ${y + step * .66} ${side} ${y + step}`; y += step; }
-    path.setAttribute('d', d); top = main.getBoundingClientRect().top + scrollY; height = h; draw();
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const sky = document.createElement('canvas'); sky.className = 'sky'; sky.setAttribute('aria-hidden', 'true'); document.body.append(sky);
+  const c = sky.getContext('2d');
+  let w = 0, h = 0, stars = [], mx = -999, my = -999, raf = 0, shot = null, nextShot = 2500;
+  const fit = () => {
+    const d = Math.min(2, devicePixelRatio || 1); w = innerWidth; h = innerHeight; sky.width = w * d; sky.height = h * d; c.setTransform(d, 0, 0, d, 0, 0);
+    const n = Math.round(Math.min(190, w * h / 7000));
+    stars = Array.from({ length: n }, () => ({ x: Math.random() * w, y: Math.random() * h, z: .25 + Math.random() * .75, p: Math.random() * 6.3, ox: 0, oy: 0 }));
   };
-  const draw = () => { queued = false; const seen = calm ? height : scrollY + innerHeight * .72 - top; svg.style.clipPath = `inset(0 0 ${Math.max(0, height - seen)}px 0)`; };
-  addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(draw); } }, { passive: true });
-  new ResizeObserver(() => build()).observe(document.body);
+  const frame = (t) => {
+    raf = 0; c.clearRect(0, 0, w, h); const near = [];
+    for (const s of stars) {
+      const x0 = (s.x + t * .006 * s.z) % w, y0 = ((s.y - scrollY * .12 * s.z) % h + h) % h;
+      const dx = x0 + s.ox - mx, dy = y0 + s.oy - my, dist = Math.hypot(dx, dy);
+      if (dist < 130 && dist > 0) { const f = (130 - dist) / 130 * 6 * s.z; s.ox += dx / dist * f; s.oy += dy / dist * f; }
+      s.ox *= .93; s.oy *= .93;
+      const x = x0 + s.ox, y = y0 + s.oy, r = s.z * 1.9, glow = calm ? .7 : .45 + .45 * Math.sin(t * .0022 * s.z + s.p);
+      c.globalAlpha = Math.max(.12, glow); c.fillStyle = '#c8a263'; c.beginPath(); c.arc(x, y, r, 0, 6.3); c.fill();
+      if (r > 1.6) { c.globalAlpha *= .5; c.fillRect(x - r * 3, y - .5, r * 6, 1); c.fillRect(x - .5, y - r * 3, 1, r * 6); }
+      if (Math.hypot(x - mx, y - my) < 210) near.push([x, y]);
+    }
+    c.strokeStyle = '#c8a263'; c.lineWidth = .8;
+    for (let i = 0; i < near.length; i++) {
+      const [x, y] = near[i];
+      c.globalAlpha = .45 * Math.max(0, 1 - Math.hypot(x - mx, y - my) / 210); c.beginPath(); c.moveTo(x, y); c.lineTo(mx, my); c.stroke();
+      for (let j = i + 1; j < near.length; j++) { const d = Math.hypot(x - near[j][0], y - near[j][1]); if (d < 110) { c.globalAlpha = .4 * (1 - d / 110); c.beginPath(); c.moveTo(x, y); c.lineTo(near[j][0], near[j][1]); c.stroke(); } }
+    }
+    if (!calm) {
+      if (!shot && t > nextShot) shot = { x: Math.random() * w, y: Math.random() * h * .5, born: t };
+      if (shot) {
+        const a = (t - shot.born) / 900;
+        if (a >= 1) { shot = null; nextShot = t + 3500 + Math.random() * 5000; }
+        else { const x = shot.x + a * 340, y = shot.y + a * 170, g = c.createLinearGradient(x - 110, y - 55, x, y); g.addColorStop(0, 'rgba(208,177,130,0)'); g.addColorStop(1, '#e8cfa0'); c.globalAlpha = Math.sin(Math.PI * a); c.strokeStyle = g; c.lineWidth = 1.8; c.beginPath(); c.moveTo(x - 110, y - 55); c.lineTo(x, y); c.stroke(); }
+      }
+    }
+    c.globalAlpha = 1;
+    if (!calm && !document.hidden) raf = requestAnimationFrame(frame);
+  };
+  const run = () => { if (!raf) raf = requestAnimationFrame(frame); };
+  addEventListener('resize', () => { fit(); run(); });
+  addEventListener('pointermove', (e) => { mx = e.clientX; my = e.clientY; }, { passive: true });
+  addEventListener('pointerup', (e) => { if (e.pointerType === 'touch') mx = my = -999; });
+  document.documentElement.addEventListener('pointerleave', () => { mx = my = -999; });
+  document.addEventListener('visibilitychange', run);
+  if (calm) addEventListener('scroll', run, { passive: true });
+  fit(); run();
 }
+
+// ---- Instead of a line down the side: a small sun that rises inside the arch as you read, and takes you back up
+{
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'dial';
+  b.setAttribute('aria-label', document.documentElement.lang === 'ar' ? 'العودة للأعلى' : 'Back to top');
+  b.innerHTML = '<svg viewBox="0 0 48 56" aria-hidden="true"><defs><clipPath id="dial-clip"><rect x="0" y="0" width="48" height="46"/></clipPath></defs><path d="M7 46V24a17 17 0 0 1 34 0v22M4 46h40" class="dial__line"/><g clip-path="url(#dial-clip)"><g class="dial__sun"><circle cx="24" cy="46" r="8"/><path d="M24 33v-4M14 37l-3-3M34 37l3-3"/></g></g></svg>';
+  document.body.append(b);
+  const sun = b.querySelector('.dial__sun');
+  const move = () => { const p = Math.min(1, scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight)); sun.style.transform = 'translateY(' + ((1 - p) * 9 - p * 12) + 'px)'; b.classList.toggle('is-on', scrollY > innerHeight * .6); b.classList.toggle('is-full', p > .985); };
+  addEventListener('scroll', move, { passive: true }); b.addEventListener('click', () => scrollTo({ top: 0, behavior: 'smooth' })); move();
+}
+
+// ---- Doors: they lean towards the pointer and let out sparks when they open
+{
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.querySelectorAll('#paths [role="tab"]').forEach((t) => {
+    t.addEventListener('pointermove', (e) => { if (calm) return; const r = t.getBoundingClientRect(); t.style.transform = 'perspective(700px) rotateY(' + ((e.clientX - r.left) / r.width - .5) * 14 + 'deg) rotateX(' + (.5 - (e.clientY - r.top) / r.height) * 12 + 'deg) translateY(-6px)'; });
+    t.addEventListener('pointerleave', () => { t.style.transform = ''; });
+    t.addEventListener('click', () => {
+      if (calm) return; const door = t.querySelector('.door'); if (!door) return;
+      for (let i = 0; i < 18; i++) {
+        const s = document.createElement('b'); s.className = 'spark'; door.append(s);
+        const a = Math.random() * 6.3, d = 30 + Math.random() * 60;
+        s.animate([{ transform: 'translate(0,0) scale(1)', opacity: 1 }, { transform: 'translate(' + Math.cos(a) * d + 'px,' + Math.sin(a) * d + 'px) scale(0)', opacity: 0 }], { duration: 700 + Math.random() * 500, easing: 'cubic-bezier(.2,.7,.3,1)' }).onfinish = () => s.remove();
+      }
+    });
+  });
+}
+
 // ---- The globe: the same land dots as the flat map, turned back into a sphere, with a line from Riyadh to each country
 {
   const map = document.querySelector('[data-map]'), stage = map && map.querySelector('.map__stage');
