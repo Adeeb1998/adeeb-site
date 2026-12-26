@@ -601,9 +601,9 @@
         },
         {
           "art": "hub",
-          "name": "Recruitment platform",
+          "name": "Opportunity organiser",
           "state": "Private",
-          "text": "Collects openings, matches them to experience and tracks applications.",
+          "text": "Sorts opportunities and follows each step in one place.",
           "did": "I set the rules and steps, and built it with AI agents."
         }
       ]
