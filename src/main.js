@@ -416,3 +416,24 @@
   addEventListener('resize', onScroll);
   update();
 })();
+
+// ---- The thread: tangled at the start, it smooths out and follows the reader down the page
+{
+  const main = document.querySelector('main'), calm = matchMedia('(prefers-reduced-motion: reduce)').matches, NS = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(NS, 'svg'), path = document.createElementNS(NS, 'path');
+  svg.setAttribute('class', 'thread'); svg.setAttribute('aria-hidden', 'true'); svg.append(path); main.append(svg);
+  let top = 0, height = 0, queued = false;
+  const build = () => {
+    const w = main.clientWidth, h = main.scrollHeight - 1, start = innerHeight * .9;
+    const edge = w < 700 ? 10 : Math.max(22, w * .03), side = document.dir === 'rtl' || document.documentElement.dir === 'rtl' ? w - edge : edge, sign = side > w / 2 ? -1 : 1;
+    svg.setAttribute('viewBox', `0 0 ${w} ${h}`); svg.style.height = `${h}px`;
+    // the knot: loops that shrink until only one straight line is left
+    let d = `M${side} ${start}`, y = start;
+    for (let i = 0; i < 9; i++) { const r = edge * 2.6 * (1 - i / 9), dy = 46; d += ` C${side + sign * r * 2} ${y + dy * 1.6} ${side - sign * r * .9} ${y - dy * .5} ${side} ${y + dy}`; y += dy; }
+    for (let i = 0; y < h - 60; i++) { const step = Math.min(520, h - 60 - y), bend = sign * (i % 2 ? -1 : 1) * edge * .45; d += ` C${side + bend} ${y + step * .33} ${side + bend} ${y + step * .66} ${side} ${y + step}`; y += step; }
+    path.setAttribute('d', d); top = main.getBoundingClientRect().top + scrollY; height = h; draw();
+  };
+  const draw = () => { queued = false; const seen = calm ? height : scrollY + innerHeight * .72 - top; svg.style.clipPath = `inset(0 0 ${Math.max(0, height - seen)}px 0)`; };
+  addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(draw); } }, { passive: true });
+  new ResizeObserver(() => build()).observe(document.body);
+}

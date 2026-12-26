@@ -816,3 +816,8 @@ figcaption{margin-top:.6rem;font-size:.8rem;color:var(--muted)}
 @keyframes sun-rise{from{translate:0 7px;opacity:0}}
 @keyframes rays-out{from{scale:.5;opacity:0}}
 @media (prefers-reduced-motion:reduce){.door i{transition:none}#paths .help__panel,.example li,.brand .logo *{animation:none!important}}
+
+/* The thread */
+main{position:relative}
+.thread{position:absolute;left:0;top:0;width:100%;pointer-events:none;z-index:2;overflow:visible}
+.thread path{fill:none;stroke:#b8925c;stroke-width:1.6;stroke-linecap:round;opacity:.7}
