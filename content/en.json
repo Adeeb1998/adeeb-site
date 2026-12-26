@@ -91,7 +91,22 @@
         ],
         "startTitle": "How we start:",
         "start": "A free session where I understand your situation and qualifications. You leave with a clear picture of your options. If you need deeper follow-up, we agree on paid sessions.",
-        "msg": "Hello Adeeb, I would like to book my free consultation session."
+        "msg": "Hello Adeeb, I would like to book my free consultation session.",
+        "example": {
+          "title": "An illustrative example",
+          "problem": [
+            "Starting point",
+            "A student torn between two majors, on a limited budget."
+          ],
+          "did": [
+            "What we do",
+            "Understand their interests and grades, then compare countries, universities and scholarships."
+          ],
+          "result": [
+            "Result",
+            "A clear choice and a step by step application plan."
+          ]
+        }
       },
       {
         "tab": "Universities & education providers",
