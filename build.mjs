@@ -86,7 +86,7 @@ function page(lang) {
       ...(portrait ? { image: `${SITE_URL}/assets/${portrait}` } : {}), ...(sameAs.length ? { sameAs } : {}),
     },
   };
-  const NAV = ['home', 'paths', 'how', 'story', 'why', 'impact', 'journey', 'experience', 'credentials', 'ai', 'beyond', 'ambition', 'contact'];
+  const NAV = ['home', 'paths', 'story', 'why', 'impact', 'journey', 'credentials', 'ai', 'beyond', 'contact'];
   const navItems = NAV.map((id, i) => `<li><a href="#${id}"><span class="num">${pad(i + 1)}</span><span>${t.nav[id]}</span></a></li>`).join('');
   const cvs = site.cvs || [];
   const cvLinks = (cls) => cvs.map((c) => `<a class="${cls}" data-cursor="${attr(t.ui.cursor.download)}" href="${base}cv/${c.file}" download><span>${c[lang]}</span><small>PDF</small></a>`).join('');
@@ -197,7 +197,7 @@ ${portrait ? `<link rel="preload" href="${base}assets/${portrait}" as="image" fe
 
 <header class="header" data-header>
   <a class="brand" href="#home" aria-label="${attr(t.ui.name)}">${logo}<span class="brand__name">${t.ui.name}</span></a>
-  <nav class="header__nav" aria-label="${attr(t.ui.menu)}">${['paths', 'why', 'impact', 'journey', 'experience'].map((id) => `<a href="#${id}" data-nav="${id}">${t.nav[id]}</a>`).join('')}</nav>
+  <nav class="header__nav" aria-label="${attr(t.ui.menu)}">${['paths', 'why', 'impact', 'journey'].map((id) => `<a href="#${id}" data-nav="${id}">${t.nav[id]}</a>`).join('')}</nav>
   <div class="header__actions">
     <a class="header__cta" href="#contact">${t.nav.contact}</a>
     <button class="theme" data-theme-toggle aria-label="${attr(t.ui.themeLabel)}" aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><mask id="moon-${lang}"><rect width="24" height="24" fill="#fff"/><circle class="theme__bite" cx="30" cy="2" r="7.5" fill="#000"/></mask><circle class="theme__disc" cx="12" cy="12" r="5" fill="currentColor" mask="url(#moon-${lang})"/><g class="theme__rays" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></g></svg></button>
@@ -237,13 +237,6 @@ ${portrait ? `<link rel="preload" href="${base}assets/${portrait}" as="image" fe
     </div>
   </section>
 
-  <section class="philosophy how" id="how" data-section="${t.nav.how}">
-    <div class="wrap">
-      <h2 class="h2" data-reveal>${t.how.title}</h2>
-      <ol class="principles">${t.how.steps.map((p, i) => `<li data-reveal style="--d:${i * 0.06}s"><span class="num">${pad(i + 1)}</span><h3>${p.title}</h3><p>${p.text}</p></li>`).join('')}</ol>
-    </div>
-  </section>
-
   ${storyBlock(t.story)}
 
   <section class="about why" id="why" data-section="${t.nav.why}">
@@ -269,8 +262,6 @@ ${portrait ? `<link rel="preload" href="${base}assets/${portrait}" as="image" fe
       </header>
       <div class="stats stats--two" role="tablist" aria-label="${attr(t.nav.impact)}">${impactTabs}</div>
       <div class="stat-panels" data-reveal>${impactPanels}</div>
-      <h3 class="kicker achievements__title" data-reveal>${t.impact.achievementsTitle}</h3>
-      <ol class="achievements">${t.impact.achievements.map((x, i) => `<li data-reveal style="--d:${(i % 3) * 0.08}s"><span class="num">${pad(i + 1)}</span><h4>${x.title}</h4><p>${x.text}</p></li>`).join('')}</ol>
     </div>
     ${mapBlock(t.map, base)}
   </section>
@@ -287,13 +278,6 @@ ${portrait ? `<link rel="preload" href="${base}assets/${portrait}" as="image" fe
         <div class="journey__track">${acts}</div>
         <div class="journey__bar"><i aria-hidden="true"></i><div class="journey__jump">${t.journey.acts.map((x, i) => `<button type="button" data-jump="${i}">${x.label}</button>`).join('')}<button type="button" class="journey__skip" data-jump="end">${t.ui.journeySkip}${arrow}</button></div></div>
       </div>
-    </div>
-  </section>
-
-  <section class="experience" id="experience" data-section="${t.nav.experience}">
-    <div class="wrap">
-      <header class="section-head"><h2 class="h2" data-reveal>${t.experience.title}</h2></header>
-      <ol class="xp__list">${xp}</ol>
     </div>
   </section>
 
@@ -325,23 +309,6 @@ ${portrait ? `<link rel="preload" href="${base}assets/${portrait}" as="image" fe
       </header>
       <ul class="beyond__grid">${t.beyond.items.map((b, i) => `<li data-reveal style="--d:${i * 0.1}s"><span class="num">${pad(i + 1)}</span><h3>${b.title}</h3><p>${b.text}</p></li>`).join('')}</ul>
       ${t.beyond.gallery ? `<ul class="gallery" data-reveal>${t.beyond.gallery.map((g) => `<li><figure><img src="${base}photos/${g.src}.webp" alt="${attr(g.caption)}" width="825" height="1100" loading="lazy" decoding="async"><figcaption>${g.caption}</figcaption></figure></li>`).join('')}</ul>` : ''}
-    </div>
-  </section>
-
-  <section class="philosophy ambition" id="ambition" data-section="${t.nav.ambition}">
-    <div class="wrap">
-      <h2 class="kicker" data-reveal>${t.ambition.title}</h2>
-      <div class="philosophy__row">
-        <svg class="lamp" data-lamp viewBox="0 0 420 290" role="img" aria-label="${attr(t.ambition.lampLabel)}">
-          <defs><radialGradient id="lamp-glow-${lang}"><stop offset="0" stop-color="#d0b182" stop-opacity=".75"/><stop offset=".5" stop-color="#d0b182" stop-opacity=".22"/><stop offset="1" stop-color="#d0b182" stop-opacity="0"/></radialGradient></defs>
-          <circle class="lamp__glow" cx="222" cy="176" r="150" fill="url(#lamp-glow-${lang})"/>
-          <path class="lamp__ground" d="M30 262h360"/>
-          <g class="lamp__sit"><path d="M118 252L166 218L190 260"/><g class="lamp__torso"><path d="M118 252L116 178"/><path d="M116 196L146 222L166 222"/><circle cx="118" cy="154" r="17"/></g></g>
-          <g class="lamp__stand"><path d="M300 260L296 176L318 260"/><path d="M296 176L290 104"/><circle cx="288" cy="78" r="17"/><path d="M291 116L256 132L224 136"/><path d="M293 118L310 150L306 176"/></g>
-          <g class="lamp__lantern"><path d="M224 136v12"/><path d="M214 152a10 6 0 0 1 20 0"/><rect x="210" y="152" width="28" height="40" rx="6"/><path d="M208 194h32"/><circle class="lamp__flame" cx="224" cy="174" r="6"/></g>
-        </svg>
-        <p class="ambition__text" data-fill>${t.ambition.text}</p>
-      </div>
     </div>
   </section>
 
