@@ -104,7 +104,22 @@
         ],
         "startTitle": "How we start:",
         "start": "A free session where I understand your organisation's situation and needs, then I suggest what I can offer.",
-        "msg": "Hello Adeeb, we represent an education provider and would like to book a free session."
+        "msg": "Hello Adeeb, we represent an education provider and would like to book a free session.",
+        "example": {
+          "title": "An example from my work",
+          "problem": [
+            "Starting point",
+            "No relationship between Qobolak and Prince Sultan Military College of Health Sciences."
+          ],
+          "did": [
+            "What I did",
+            "I reached out, arranged Qobolak's part in the college's event, and built a direct relationship with its director."
+          ],
+          "result": [
+            "Result",
+            "A signed partnership agreement."
+          ]
+        }
       },
       {
         "tab": "Companies",
@@ -112,12 +127,26 @@
         "points": [
           "Business development, partnership building and client relationship management.",
           "Organising and simplifying the workflow for the team.",
-          "Training the team to understand and communicate with the client.",
-          "Or joining your team: I am currently looking for an opportunity in Riyadh or the Eastern Province."
+          "Training the team to understand and communicate with the client."
         ],
         "startTitle": "How we start:",
         "start": "A free session where I understand your organisation's situation and needs, then I suggest what I can offer.",
-        "msg": "Hello Adeeb, we represent a company and would like to book a free session."
+        "msg": "Hello Adeeb, we represent a company and would like to book a free session.",
+        "example": {
+          "title": "An example from my work",
+          "problem": [
+            "Starting point",
+            "A National Day staff event on a set budget."
+          ],
+          "did": [
+            "What I did",
+            "I organised it on my own, from catering to photography and gifts."
+          ],
+          "result": [
+            "Result",
+            "Delivered under budget."
+          ]
+        }
       }
     ]
   },

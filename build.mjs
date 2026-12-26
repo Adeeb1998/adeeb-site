@@ -138,7 +138,7 @@ function page(lang) {
         </div>`).join('');
 
   const paths = t.paths.items.map((x, i) => `<div class="help__panel path" role="tabpanel" id="path-panel-${i}" aria-labelledby="path-tab-${i}"${i === 0 ? '' : ' hidden'}>
-          <div>${x.who ? `<p class="path__who">${x.who}</p>` : ''}<h3>${x.listTitle}</h3><ul>${x.points.map((pt) => `<li>${check}<span>${pt}</span></li>`).join('')}</ul></div>
+          <div>${x.who ? `<p class="path__who">${x.who}</p>` : ''}<h3>${x.listTitle}</h3><ul>${x.points.map((pt) => `<li>${check}<span>${pt}</span></li>`).join('')}</ul>${x.example ? `<div class="example"><h4>${x.example.title}</h4><ol>${[x.example.problem, x.example.did, x.example.result].map((s, k) => `<li style="--k:${k}"><b>${s[0]}</b><span>${s[1]}</span></li>`).join('')}</ol></div>` : ''}</div>
           <aside><p class="path__start-title">${x.startTitle}</p><p class="path__start">${x.start}</p>${book(x.msg, 'btn help__wa')}</aside>
         </div>`).join('');
 
@@ -231,7 +231,7 @@ ${portrait ? `<link rel="preload" href="${base}assets/${portrait}" as="image" fe
     <div class="wrap">
       <header class="section-head"><h2 class="h2" data-reveal>${t.paths.title}</h2></header>
       <div class="help__box" data-tabs data-reveal>
-        <div class="help__tabs" role="tablist" aria-label="${attr(t.paths.title)}">${t.paths.items.map((x, i) => `<button role="tab" id="path-tab-${i}" aria-controls="path-panel-${i}" aria-selected="${i === 0}"${i === 0 ? '' : ' tabindex="-1"'}>${x.tab}</button>`).join('')}</div>
+        <div class="help__tabs" role="tablist" aria-label="${attr(t.paths.title)}">${t.paths.items.map((x, i) => `<button role="tab" id="path-tab-${i}" aria-controls="path-panel-${i}" aria-selected="${i === 0}"${i === 0 ? '' : ' tabindex="-1"'}><span class="door" aria-hidden="true"><i></i></span><span>${x.tab}</span></button>`).join('')}</div>
         ${paths}
       </div>
     </div>
