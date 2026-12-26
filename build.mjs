@@ -33,6 +33,16 @@ function mapBlock(m, base) {
     </div></div>`;
 }
 
+const art = {
+  site: '<path class="w-line" d="M70 130V62a50 50 0 0 1 100 0v68"/><path class="w-line" d="M55 130h130"/><circle class="w-sun" cx="120" cy="130" r="22"/>',
+  store: '<rect class="w-line" x="48" y="30" width="144" height="100" rx="10"/><path class="w-line" d="M48 52h144"/><rect class="w-card" x="60" y="66" width="34" height="50" rx="5"/><rect class="w-card" x="103" y="66" width="34" height="50" rx="5"/><rect class="w-card" x="146" y="66" width="34" height="50" rx="5"/>',
+  hub: '<rect class="w-line" x="48" y="30" width="144" height="100" rx="10"/><rect class="w-card" x="64" y="90" width="20" height="28" rx="3"/><rect class="w-card" x="96" y="74" width="20" height="44" rx="3"/><rect class="w-card" x="128" y="58" width="20" height="60" rx="3"/><path class="w-line" d="M64 62l32-12 28 6 40-16"/><circle class="w-sun" cx="166" cy="40" r="5"/>',
+};
+
+function worksBlock(w) {
+  return w ? `<div class="wrap works"><h3 data-reveal>${w.title}</h3><ul>${w.items.map((x, i) => `<li data-reveal style="--d:${i * 0.1}s"><button type="button" class="work" aria-expanded="false" onclick="this.setAttribute('aria-expanded', this.getAttribute('aria-expanded') !== 'true')"><svg viewBox="0 0 240 160" aria-hidden="true">${art[x.art]}</svg><span class="work__state">${x.state}</span><span class="work__name">${x.name}</span><span class="work__text">${x.text}</span><span class="work__did">${x.did}</span></button></li>`).join('')}</ul></div>` : '';
+}
+
 function storyBlock(s) {
   return `<section class="story" id="story" data-story aria-label="${attr(s.kicker)}">
     <div class="story__sticky">
@@ -299,6 +309,7 @@ ${portrait ? `<link rel="preload" href="${base}assets/${portrait}" as="image" fe
         <ul class="disc__points">${t.ai.points.map((p, k) => `<li data-reveal style="--d:${k * 0.06}s">${p}</li>`).join('')}</ul>
       </div>
     </div>
+    ${worksBlock(t.ai.works)}
   </section>
 
   <section class="beyond" id="beyond" data-section="${t.nav.beyond}">

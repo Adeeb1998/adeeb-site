@@ -581,7 +581,33 @@
     "points": [
       "Ongoing study of new technologies",
       "Interest in AI applications for education and personal development"
-    ]
+    ],
+    "works": {
+      "title": "Things I designed and built with AI",
+      "items": [
+        {
+          "art": "site",
+          "name": "This website",
+          "state": "Live",
+          "text": "A bilingual site with motion and a globe drawn in code.",
+          "did": "The idea, content and direction are mine, built with AI tools."
+        },
+        {
+          "art": "store",
+          "name": "ORÉVIAL",
+          "state": "In progress",
+          "text": "A service store: career guidance, design and digital presence, business development.",
+          "did": "I shaped the brand, services, pages and order dashboard."
+        },
+        {
+          "art": "hub",
+          "name": "Recruitment platform",
+          "state": "Private",
+          "text": "Collects openings, matches them to experience and tracks applications.",
+          "did": "I set the rules and steps, and built it with AI agents."
+        }
+      ]
+    }
   },
   "beyond": {
     "kicker": "Beyond work",

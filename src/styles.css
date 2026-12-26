@@ -824,3 +824,22 @@ main{position:relative}
 /* The globe */
 .globe{display:block;width:min(100%,34rem);aspect-ratio:1;margin-inline:auto;touch-action:pan-y;cursor:grab}
 .globe:active{cursor:grabbing}
+/* Work made with AI */
+.works{margin-top:clamp(2.5rem,6vw,4.5rem)}
+.works h3{font-family:var(--display);font-weight:var(--w-display);font-size:clamp(1.5rem,3vw,2.2rem);margin-bottom:1.4rem}
+.works ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:1rem;align-items:start}
+.work{display:flex;flex-direction:column;gap:.5rem;width:100%;padding:1rem 1.2rem 1.3rem;text-align:start;color:inherit;border:1px solid rgba(208,177,130,.35);border-radius:1.2rem;transition:border-color .4s,transform .5s var(--ease)}
+.work:hover,.work:focus-visible{border-color:#d0b182;transform:translateY(-6px)}
+.work svg{width:100%;height:auto;fill:none}
+.w-line{stroke:#d0b182;stroke-width:2;stroke-linecap:round;fill:none;stroke-dasharray:600}
+.w-card{fill:rgba(208,177,130,.28)}
+.w-sun{fill:#d0b182}
+.work:hover .w-line,.work[aria-expanded="true"] .w-line{animation:w-draw 1.4s var(--ease)}
+.work:hover .w-card,.work[aria-expanded="true"] .w-card,.work:hover .w-sun{animation:sun-rise .8s var(--ease)}
+@keyframes w-draw{from{stroke-dashoffset:600}}
+.work__state{width:fit-content;font-size:.75rem;padding:.15rem .7rem;border:1px solid rgba(208,177,130,.5);border-radius:99px}
+.work__name{font-family:var(--display);font-size:1.4rem}
+.work__text{opacity:.85}
+.work__did{display:none;padding-top:.7rem;border-top:1px solid rgba(208,177,130,.3);color:#d0b182}
+.work[aria-expanded="true"] .work__did{display:block;animation:step-in .5s var(--ease)}
+@media (prefers-reduced-motion:reduce){.work,.work *{animation:none!important;transition:none}}
