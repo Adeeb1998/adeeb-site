@@ -489,6 +489,9 @@ figcaption{margin-top:.6rem;font-size:.8rem;color:var(--muted)}
 
 /* ---------- Dark theme ---------- */
 [data-theme="dark"]{--paper:#111a17;--paper-2:#0c1411;--white:#18231f;--fg:#f5f1e9;--muted:#a9b3ac;--line:rgba(245,241,233,.14);--bronze:#cbab7a;--header-bg:rgba(12,20,17,.82);--ink-2:#1a2823}
+/* These blocks are dark in both themes, so their "paper" text stays light (it turned dark-on-dark here). */
+[data-theme="dark"] :is(.hero,.menu,.impact,.reach,.disc--dark,.contact,.footer,.nf,.motto,.map,.story,.intro,.help__panel aside,.header:not(.is-solid),#paths .help__tabs button[aria-selected="true"]),
+[data-theme="dark"].menu-open .header,[data-theme="dark"] .menu-open .header{--paper:#f5f1e9}
 [data-theme="dark"] .header.is-solid .header__cta{background:var(--bronze-l);color:var(--ink)}
 [data-theme="dark"] .map,[data-theme="dark"] .impact,[data-theme="dark"] .contact,[data-theme="dark"] .motto{background:#090f0d}
 [data-theme="dark"] .ms__dot{background:var(--paper-2)}
